@@ -64,6 +64,7 @@ npm run build
 - **Indicadores Visuais**: Status da configuração da API no header
 - **Sugestões Contextuais**: Botões de ação rápida para consultas comuns
 - **Hub de Ideias de SaaS**: Lista curada de tendências com diferenciais, monetização e preenchimento automático do gerador de prompt
+- **Laboratório de Ideias**: Espaço dedicado para escrever, polir e gerar prompts diretamente da aba de ideias antes de enviar ao editor principal
 
 ## 🛠️ Estrutura do Projeto
 

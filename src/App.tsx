@@ -231,6 +231,9 @@ export default function App() {
   const [hasGenerated, setHasGenerated] = useState(false)
   const [copied, setCopied] = useState(false)
   const [activeTab, setActiveTab] = useState<TabKey>('prompt')
+  const [ideaDraft, setIdeaDraft] = useState('')
+  const [ideaPrompt, setIdeaPrompt] = useState('')
+  const [ideaCopied, setIdeaCopied] = useState(false)
 
   const promptStats = useMemo(() => {
     if (!hasGenerated) return null
@@ -244,6 +247,8 @@ export default function App() {
   }, [draft, hasGenerated])
 
   const canGenerate = draft.trim().length > 0
+  const ideaDraftHasContent = ideaDraft.trim().length > 0
+  const canGenerateFromIdea = ideaDraftHasContent
 
   const handleGenerate = () => {
     if (!canGenerate) return
@@ -270,6 +275,49 @@ export default function App() {
       console.error('Não foi possível copiar o prompt', error)
     }
   }
+
+  const handlePolishIdea = () => {
+    if (!ideaDraftHasContent) return
+    setIdeaDraft((prev) => polishText(prev))
+  }
+
+  const handleGenerateFromIdea = () => {
+    if (!canGenerateFromIdea) return
+    const prompt = buildPrompt(ideaDraft)
+    setIdeaPrompt(prompt)
+    setIdeaCopied(false)
+  }
+
+  const handleCopyIdeaPrompt = async () => {
+    if (!ideaPrompt.trim()) return
+
+    try {
+      await navigator.clipboard.writeText(ideaPrompt)
+      setIdeaCopied(true)
+      setTimeout(() => setIdeaCopied(false), 1800)
+    } catch (error) {
+      console.error('Não foi possível copiar o prompt', error)
+    }
+  }
+
+  const handlePushIdeaToEditor = (payload?: string) => {
+    const content = payload ?? (ideaPrompt.trim() ? ideaPrompt : ideaDraft)
+    if (!content.trim()) return
+
+    setDraft(content)
+    setHasGenerated(!!ideaPrompt.trim())
+    setCopied(false)
+    setActiveTab('prompt')
+  }
+
+  const ideaPromptStats = useMemo(() => {
+    if (!ideaPrompt.trim()) return null
+    const trimmed = ideaPrompt.trim()
+    return {
+      words: trimmed.split(/\s+/).length,
+      characters: trimmed.length,
+    }
+  }, [ideaPrompt])
 
   return (
     <div className="page">
@@ -371,46 +419,148 @@ export default function App() {
               <div>
                 <h2 id="idea-title">Ideias quentes para lançar agora</h2>
                 <p>
-                  Use essas tendências reais como ponto de partida. Escolha uma carta para preencher o gerador com um esboço já
-                  estruturado.
+                  Use essas tendências reais como ponto de partida ou escreva sua própria visão no laboratório ao lado. Gere o
+                  prompt sem sair daqui ou envie para o editor principal.
                 </p>
               </div>
             </div>
-            <div className="idea-grid">
-              {IDEA_LIBRARY.map((idea) => (
-                <article key={idea.id} className="idea-card">
-                  <header>
-                    <h3>{idea.title}</h3>
-                    <p>{idea.elevatorPitch}</p>
-                  </header>
-                  <div className="idea-card__content">
-                    <h4>Diferenciais que chamam atenção</h4>
-                    <ul>
-                      {idea.differentiators.map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
-                    <p className="idea-card__monetization">
-                      <strong>Modelo de monetização:</strong> {idea.monetization}
+            <div className="idea-workbench">
+              <div className="idea-lab" aria-labelledby="idea-lab-title">
+                <header className="idea-lab__header">
+                  <div>
+                    <h3 id="idea-lab-title">Laboratório de ideias</h3>
+                    <p>
+                      Rascunhe conceitos de SaaS, polir o texto e gere um prompt imediato. As ideias fixas continuam logo ao
+                      lado para inspirar.
                     </p>
                   </div>
+                  <div className="idea-lab__stats">
+                    {ideaPromptStats ? (
+                      <span>
+                        {ideaPromptStats.words} palavras · {ideaPromptStats.characters} caracteres
+                      </span>
+                    ) : (
+                      <span>Seu prompt aparece aqui após gerar.</span>
+                    )}
+                  </div>
+                </header>
+                <label className="sr-only" htmlFor="idea-draft">
+                  Área para escrever e lapidar ideias de SaaS
+                </label>
+                <textarea
+                  id="idea-draft"
+                  className="idea-lab__input"
+                  placeholder="Descreva sua ideia, ex.: Plataforma que automatiza onboarding de clientes enterprise com métricas em tempo real..."
+                  value={ideaDraft}
+                  onChange={(event) => {
+                    setIdeaDraft(event.target.value)
+                  }}
+                />
+                <div className="idea-lab__actions">
                   <button
                     type="button"
-                    className="idea-card__cta"
+                    className="ghost"
+                    disabled={!ideaDraftHasContent}
+                    onClick={handlePolishIdea}
+                  >
+                    <Sparkles size={16} aria-hidden /> Polir texto
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={!ideaDraftHasContent}
                     onClick={() => {
-                      setDraft((prev) => {
-                        const nextDraft = hasGenerated ? idea.promptSeed : `${prev}\n\n${idea.promptSeed}`.trim()
-                        return nextDraft.startsWith('\n') ? nextDraft.slice(1) : nextDraft
-                      })
-                      setActiveTab('prompt')
-                      setHasGenerated(false)
-                      setCopied(false)
+                      setIdeaDraft('')
+                      setIdeaPrompt('')
+                      setIdeaCopied(false)
                     }}
                   >
-                    <Sparkles size={16} aria-hidden /> Levar para o gerador
+                    <RotateCcw size={16} aria-hidden /> Limpar rascunho
                   </button>
-                </article>
-              ))}
+                  <button
+                    type="button"
+                    className="primary"
+                    disabled={!canGenerateFromIdea}
+                    onClick={handleGenerateFromIdea}
+                  >
+                    <Sparkles size={16} aria-hidden /> Gerar prompt aqui
+                  </button>
+                </div>
+                {ideaPrompt ? (
+                  <div className="idea-lab__result" aria-live="polite">
+                    <h4>Prompt gerado</h4>
+                    <p>{ideaPrompt}</p>
+                    <div className="idea-lab__result-actions">
+                      <button
+                        type="button"
+                        className="primary"
+                        onClick={() => handlePushIdeaToEditor()}
+                      >
+                        <Sparkles size={16} aria-hidden /> Usar no editor principal
+                      </button>
+                      <button
+                        type="button"
+                        className="ghost"
+                        onClick={handleCopyIdeaPrompt}
+                      >
+                        {ideaCopied ? (
+                          <>
+                            <Check size={16} aria-hidden /> Copiado!
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={16} aria-hidden /> Copiar prompt
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+              <div className="idea-grid" aria-label="Coleção de ideias em alta">
+                {IDEA_LIBRARY.map((idea) => (
+                  <article key={idea.id} className="idea-card">
+                    <header>
+                      <h3>{idea.title}</h3>
+                      <p>{idea.elevatorPitch}</p>
+                    </header>
+                    <div className="idea-card__content">
+                      <h4>Diferenciais que chamam atenção</h4>
+                      <ul>
+                        {idea.differentiators.map((point) => (
+                          <li key={point}>{point}</li>
+                        ))}
+                      </ul>
+                      <p className="idea-card__monetization">
+                        <strong>Modelo de monetização:</strong> {idea.monetization}
+                      </p>
+                    </div>
+                    <div className="idea-card__footer">
+                      <button
+                        type="button"
+                        className="ghost"
+                        onClick={() => {
+                          setIdeaDraft(idea.promptSeed)
+                          setIdeaPrompt('')
+                          setIdeaCopied(false)
+                        }}
+                      >
+                        <Lightbulb size={16} aria-hidden /> Carregar no laboratório
+                      </button>
+                      <button
+                        type="button"
+                        className="idea-card__cta"
+                        onClick={() => {
+                          handlePushIdeaToEditor(idea.promptSeed)
+                          setIdeaPrompt('')
+                        }}
+                      >
+                        <Sparkles size={16} aria-hidden /> Ir direto para o gerador
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
           </section>
         )}
