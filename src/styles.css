@@ -1,3 +1,288 @@
-html, body, #root { height: 100%; margin: 0; }
-body { background: #0b0f14; color: #e5e7eb; }
-a { color: #60a5fa; }
+:root {
+  color-scheme: dark;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: radial-gradient(circle at top, #1d2737 0%, #080b11 55%, #030407 100%);
+  color: #f4f7fb;
+}
+
+.app {
+  min-height: 100%;
+  padding: clamp(1.5rem, 2vw, 3rem);
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(76, 150, 255, 0.35), rgba(216, 70, 239, 0.25));
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.35);
+}
+
+.hero h1 {
+  font-size: clamp(2.1rem, 5vw, 3rem);
+  font-weight: 700;
+  margin: 0.35rem 0 0.75rem;
+}
+
+.hero h1 span {
+  color: #8bc6ff;
+  text-shadow: 0 0 12px rgba(123, 208, 255, 0.7);
+}
+
+.hero .subtitle {
+  margin: 0;
+  max-width: 540px;
+  line-height: 1.6;
+  color: rgba(226, 232, 240, 0.88);
+}
+
+.eyebrow {
+  letter-spacing: 0.24rem;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  color: rgba(226, 232, 240, 0.65);
+  margin: 0;
+}
+
+.hero-icon {
+  width: clamp(48px, 10vw, 72px);
+  height: clamp(48px, 10vw, 72px);
+  color: #ffe082;
+  filter: drop-shadow(0 0 12px rgba(255, 233, 135, 0.55));
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.panel {
+  background: rgba(15, 23, 42, 0.78);
+  border-radius: 26px;
+  padding: clamp(1.5rem, 3vw, 2.4rem);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 30px 60px rgba(2, 6, 14, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.panel header h2,
+.panel-header h2 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+
+.panel header p,
+.panel-header p {
+  margin: 0.35rem 0 0;
+  color: rgba(226, 232, 240, 0.75);
+  line-height: 1.5;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.form-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.form-group label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: rgba(226, 232, 240, 0.9);
+}
+
+.input-with-action {
+  display: grid;
+  gap: 0.75rem;
+}
+
+textarea,
+input,
+select {
+  background: rgba(15, 23, 42, 0.68);
+  border-radius: 18px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 0.85rem 1rem;
+  font-size: 0.95rem;
+  color: #f8fafc;
+  font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+textarea:focus,
+input:focus,
+select:focus {
+  outline: none;
+  border-color: rgba(96, 165, 250, 0.85);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25);
+}
+
+.action {
+  background: linear-gradient(135deg, rgba(76, 150, 255, 0.85), rgba(139, 198, 255, 0.65));
+  border: none;
+  color: #020617;
+  font-weight: 600;
+  border-radius: 16px;
+  padding: 0.7rem 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(59, 130, 246, 0.25);
+}
+
+.action:active {
+  transform: translateY(0);
+}
+
+.ghost {
+  background: rgba(15, 23, 42, 0.68);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: rgba(226, 232, 240, 0.9);
+  font-weight: 600;
+  border-radius: 16px;
+  padding: 0.7rem 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  justify-content: center;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.ghost:hover {
+  transform: translateY(-1px);
+  border-color: rgba(226, 232, 240, 0.45);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.45);
+}
+
+.ghost:active {
+  transform: translateY(0);
+}
+
+.prompt-panel {
+  position: relative;
+}
+
+.prompt-box {
+  display: grid;
+  gap: 1rem;
+}
+
+.prompt-box textarea {
+  min-height: 320px;
+  line-height: 1.6;
+}
+
+.prompt-meta {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: rgba(226, 232, 240, 0.68);
+}
+
+.prompt-meta strong {
+  font-size: 1rem;
+  color: #f8fafc;
+}
+
+.copy {
+  background: rgba(56, 189, 248, 0.14);
+  color: #e0f2fe;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 999px;
+  padding: 0.6rem 1.1rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: flex-start;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.copy:hover {
+  background: rgba(56, 189, 248, 0.28);
+  transform: translateY(-1px);
+}
+
+.copy:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 900px) {
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero-icon {
+    align-self: flex-end;
+  }
+
+  .panel-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-actions {
+    justify-content: flex-start;
+  }
+
+  .prompt-box textarea {
+    min-height: 220px;
+  }
+}
