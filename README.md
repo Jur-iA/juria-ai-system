@@ -63,6 +63,7 @@ npm run build
 - **Tratamento de Erros**: Mensagens claras quando a API não está configurada
 - **Indicadores Visuais**: Status da configuração da API no header
 - **Sugestões Contextuais**: Botões de ação rápida para consultas comuns
+- **Hub de Ideias de SaaS**: Lista curada de tendências com diferenciais, monetização e preenchimento automático do gerador de prompt
 
 ## 🛠️ Estrutura do Projeto
 

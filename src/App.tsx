@@ -1,4 +1,4 @@
-import { Check, Copy, RotateCcw, Sparkles } from 'lucide-react'
+import { BrainCircuit, Check, Copy, Lightbulb, RotateCcw, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 type PromptFields = {
@@ -11,6 +11,8 @@ type PromptFields = {
   aspectRatio: string
   duration: string
 }
+
+type TabKey = 'prompt' | 'ideas'
 
 const DEFAULT_VALUES: PromptFields = {
   videoIdea: 'Explique com clareza o tema central que precisa ganhar vida.',
@@ -43,6 +45,74 @@ const KEYWORDS: KeywordMap[] = [
   { field: 'reference', tokens: ['referencias', 'referências', 'inspiracoes', 'inspirações'], polish: true },
   { field: 'duration', tokens: ['duracao', 'duração', 'tempo'] },
   { field: 'aspectRatio', tokens: ['formato', 'aspect', 'proporcao', 'proporção'] },
+]
+
+type Idea = {
+  id: string
+  title: string
+  elevatorPitch: string
+  differentiators: string[]
+  monetization: string
+  promptSeed: string
+}
+
+const IDEA_LIBRARY: Idea[] = [
+  {
+    id: 'sales-coach',
+    title: 'Copiloto de Vendas com IA para WhatsApp',
+    elevatorPitch:
+      'Agente que aprende com o histórico das conversas e sugere respostas, ofertas e provas sociais para fechar negócios em minutos.',
+    differentiators: [
+      'Integração direta com CRM e planilhas existentes',
+      'Resumo automático de objeções e follow-ups prioritários',
+      'Modelos de mensagens adaptados ao tom da marca em PT-BR',
+    ],
+    monetization: 'Assinatura mensal baseada em quantidade de contatos ativos + add-ons de relatórios.',
+    promptSeed:
+      'Ideia: agente de IA no WhatsApp atuando como closer humano, analisando contexto e sugerindo respostas personalizadas. Estilo: interface SaaS moderna com dashboards em tempo real. Elementos: cartões de clientes, alertas de follow-up, indicadores de conversão em alta.',
+  },
+  {
+    id: 'ai-workshop',
+    title: 'Plataforma de Workshops On-demand para Times de Marketing',
+    elevatorPitch:
+      'Solução que transforma conteúdos de especialistas em workshops interativos, com roteiros gerados por IA e exercícios colaborativos.',
+    differentiators: [
+      'Playbooks prontos para lançamento de produtos em 7 dias',
+      'Quiz adaptativo que identifica gaps de conhecimento do time',
+      'Relatórios de engajamento por squad com recomendações de próximos passos',
+    ],
+    monetization: 'Licença B2B por equipe + marketplace de mentores com revenue share.',
+    promptSeed:
+      'Ideia: plataforma SaaS exibindo biblioteca de workshops de marketing, quizzes dinâmicos e insights de equipe. Estilo: design colaborativo, elementos de sticky notes digitais e dashboards com cards coloridos. Elementos: avatares dos participantes, barra de progresso do workshop, gráficos de engajamento.',
+  },
+  {
+    id: 'ugc-studio',
+    title: 'Estúdio Automatizado de Conteúdo UGC para E-commerce',
+    elevatorPitch:
+      'Ferramenta que gera roteiros, storyboard e assets prontos para criadores produzirem vídeos de prova social em massa.',
+    differentiators: [
+      'Roteiros diferentes por persona e estágio do funil',
+      'Briefings que já sugerem ganchos virais e CTAs testados',
+      'Entrega automática de variações otimizadas para Reels, Shorts e TikTok',
+    ],
+    monetization: 'Plano pró com créditos de roteiros e add-on para biblioteca de criadores parceiros.',
+    promptSeed:
+      'Ideia: hub central onde marcas lançam campanhas de UGC e recebem roteiros personalizados por persona. Estilo: estética vibrante com layout inspirado em estúdios criativos. Elementos: storyboards digitais, painel Kanban de criadores, timelines com entregas aprovadas.',
+  },
+  {
+    id: 'ops-analytics',
+    title: 'Command Center para Operações de Startups',
+    elevatorPitch:
+      'Dashboard único que cruza métricas de produto, suporte e finanças para prever gargalos e recomendar ações imediatas.',
+    differentiators: [
+      'Conectores nativos com ferramentas populares de startups',
+      'Alertas preditivos alimentados por modelos de detecção de anomalias',
+      'Modo executivo com narrativas geradas automaticamente para reuniões semanais',
+    ],
+    monetization: 'Assinatura escalonada conforme número de integrações + consultoria de setup premium.',
+    promptSeed:
+      'Ideia: sala de controle futurista exibindo dashboards integrados de produto, suporte e finanças com alertas inteligentes. Estilo: visual data-driven sofisticado com luzes azuis e roxas. Elementos: gráficos holográficos, cartões de tarefas acionáveis, painel com alertas preditivos.',
+  },
 ]
 
 function polishText(text: string) {
@@ -160,6 +230,7 @@ export default function App() {
   const [draft, setDraft] = useState('')
   const [hasGenerated, setHasGenerated] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [activeTab, setActiveTab] = useState<TabKey>('prompt')
 
   const promptStats = useMemo(() => {
     if (!hasGenerated) return null
@@ -208,67 +279,140 @@ export default function App() {
           <p className="badge">Prompt rápido para Sora 2</p>
           <h1>Transforme sua ideia em um prompt pronto</h1>
           <p className="description">
-            Digite sua ideia no quadrado abaixo. Você pode opcionalmente separar campos usando rótulos como
-            <strong> "Estilo:"</strong> ou <strong>"Elementos:"</strong>. Ao gerar, o texto é substituído pelo prompt final.
+            Digite sua ideia no quadrado abaixo ou comece com uma das sugestões de apps e SaaS que estão bombando agora.
           </p>
         </header>
 
-        <label className="sr-only" htmlFor="prompt-box">
-          Caixa de texto para ideia ou prompt final
-        </label>
-        <textarea
-          id="prompt-box"
-          className="prompt-box"
-          placeholder={
-            hasGenerated
-              ? 'Clique em Limpar para começar novamente.'
-              : 'Ex.: Ideia: garota flutuando numa cidade neon com drones coreografados\nEstilo: realismo mágico cinematográfico\nElementos: partículas brilhantes, reflexos molhados, constelações holográficas'
-          }
-          value={draft}
-          onChange={(event) => {
-            setDraft(event.target.value)
-            setHasGenerated(false)
-            setCopied(false)
-          }}
-        />
+        <nav className="tabs" aria-label="Seções principais">
+          <button
+            type="button"
+            className={`tab ${activeTab === 'prompt' ? 'active' : ''}`}
+            onClick={() => setActiveTab('prompt')}
+          >
+            <Sparkles size={16} aria-hidden /> Gerador de prompt
+          </button>
+          <button
+            type="button"
+            className={`tab ${activeTab === 'ideas' ? 'active' : ''}`}
+            onClick={() => setActiveTab('ideas')}
+          >
+            <Lightbulb size={16} aria-hidden /> Ideias reais de SaaS
+          </button>
+        </nav>
 
-        <div className="actions">
-          <button
-            type="button"
-            className="primary"
-            disabled={!canGenerate}
-            onClick={handleGenerate}
-          >
-            <Sparkles size={18} aria-hidden /> {hasGenerated ? 'Gerar novamente' : 'Gerar prompt'}
-          </button>
-          <button type="button" className="secondary" onClick={handleReset}>
-            <RotateCcw size={18} aria-hidden /> Limpar
-          </button>
-          <button
-            type="button"
-            className="ghost"
-            onClick={handleCopy}
-            disabled={!hasGenerated}
-          >
-            {copied ? (
-              <>
-                <Check size={18} aria-hidden /> Copiado!
-              </>
+        {activeTab === 'prompt' ? (
+          <>
+            <p className="description secondary">
+              Você pode separar campos usando rótulos como <strong>"Estilo:"</strong> ou <strong>"Elementos:"</strong>. Ao
+              gerar, o texto é substituído pelo prompt final.
+            </p>
+            <label className="sr-only" htmlFor="prompt-box">
+              Caixa de texto para ideia ou prompt final
+            </label>
+            <textarea
+              id="prompt-box"
+              className="prompt-box"
+              placeholder={
+                hasGenerated
+                  ? 'Clique em Limpar para começar novamente.'
+                  : 'Ex.: Ideia: garota flutuando numa cidade neon com drones coreografados\nEstilo: realismo mágico cinematográfico\nElementos: partículas brilhantes, reflexos molhados, constelações holográficas'
+              }
+              value={draft}
+              onChange={(event) => {
+                setDraft(event.target.value)
+                setHasGenerated(false)
+                setCopied(false)
+              }}
+            />
+
+            <div className="actions">
+              <button
+                type="button"
+                className="primary"
+                disabled={!canGenerate}
+                onClick={handleGenerate}
+              >
+                <Sparkles size={18} aria-hidden /> {hasGenerated ? 'Gerar novamente' : 'Gerar prompt'}
+              </button>
+              <button type="button" className="secondary" onClick={handleReset}>
+                <RotateCcw size={18} aria-hidden /> Limpar
+              </button>
+              <button
+                type="button"
+                className="ghost"
+                onClick={handleCopy}
+                disabled={!hasGenerated}
+              >
+                {copied ? (
+                  <>
+                    <Check size={18} aria-hidden /> Copiado!
+                  </>
+                ) : (
+                  <>
+                    <Copy size={18} aria-hidden /> Copiar
+                  </>
+                )}
+              </button>
+            </div>
+
+            {promptStats ? (
+              <p className="footnote">
+                Prompt final com <strong>{promptStats.words}</strong> palavras e{' '}
+                <strong>{promptStats.characters}</strong> caracteres.
+              </p>
             ) : (
-              <>
-                <Copy size={18} aria-hidden /> Copiar
-              </>
+              <p className="footnote">O prompt gerado substitui o texto nesta mesma caixa.</p>
             )}
-          </button>
-        </div>
-
-        {promptStats ? (
-          <p className="footnote">
-            Prompt final com <strong>{promptStats.words}</strong> palavras e{' '}
-            <strong>{promptStats.characters}</strong> caracteres.
-          </p>
+          </>
         ) : (
-          <p className="footnote">O prompt gerado substitui o texto nesta mesma caixa.</p>
+          <section className="idea-panel" aria-labelledby="idea-title">
+            <div className="idea-panel__intro">
+              <BrainCircuit size={22} aria-hidden />
+              <div>
+                <h2 id="idea-title">Ideias quentes para lançar agora</h2>
+                <p>
+                  Use essas tendências reais como ponto de partida. Escolha uma carta para preencher o gerador com um esboço já
+                  estruturado.
+                </p>
+              </div>
+            </div>
+            <div className="idea-grid">
+              {IDEA_LIBRARY.map((idea) => (
+                <article key={idea.id} className="idea-card">
+                  <header>
+                    <h3>{idea.title}</h3>
+                    <p>{idea.elevatorPitch}</p>
+                  </header>
+                  <div className="idea-card__content">
+                    <h4>Diferenciais que chamam atenção</h4>
+                    <ul>
+                      {idea.differentiators.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                    <p className="idea-card__monetization">
+                      <strong>Modelo de monetização:</strong> {idea.monetization}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="idea-card__cta"
+                    onClick={() => {
+                      setDraft((prev) => {
+                        const nextDraft = hasGenerated ? idea.promptSeed : `${prev}\n\n${idea.promptSeed}`.trim()
+                        return nextDraft.startsWith('\n') ? nextDraft.slice(1) : nextDraft
+                      })
+                      setActiveTab('prompt')
+                      setHasGenerated(false)
+                      setCopied(false)
+                    }}
+                  >
+                    <Sparkles size={16} aria-hidden /> Levar para o gerador
+                  </button>
+                </article>
+              ))}
+            </div>
+          </section>
         )}
       </main>
     </div>
