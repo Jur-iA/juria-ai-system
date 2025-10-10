@@ -1,7 +1,7 @@
 import { BrainCircuit, Check, Copy, Lightbulb, RotateCcw, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-type PromptFields = {
+type VideoPromptFields = {
   videoIdea: string
   visualStyle: string
   cameraMovement: string
@@ -14,7 +14,7 @@ type PromptFields = {
 
 type TabKey = 'prompt' | 'ideas'
 
-const DEFAULT_VALUES: PromptFields = {
+const DEFAULT_VIDEO_VALUES: VideoPromptFields = {
   videoIdea: 'Explique com clareza o tema central que precisa ganhar vida.',
   visualStyle:
     'estética cinematográfica com iluminação dramática, cores vibrantes e contraste equilibrado',
@@ -28,15 +28,15 @@ const DEFAULT_VALUES: PromptFields = {
   duration: '12 segundos',
 }
 
-type PromptKey = keyof PromptFields
+type VideoPromptKey = keyof VideoPromptFields
 
-type KeywordMap = {
-  field: PromptKey
+type VideoKeywordMap = {
+  field: VideoPromptKey
   tokens: string[]
   polish?: boolean
 }
 
-const KEYWORDS: KeywordMap[] = [
+const VIDEO_KEYWORDS: VideoKeywordMap[] = [
   { field: 'videoIdea', tokens: ['ideia', 'idea', 'tema', 'conceito', 'cena'], polish: true },
   { field: 'visualStyle', tokens: ['estilo', 'visual', 'look'], polish: true },
   { field: 'cameraMovement', tokens: ['camera', 'movimento', 'movimentos'], polish: true },
@@ -45,6 +45,63 @@ const KEYWORDS: KeywordMap[] = [
   { field: 'reference', tokens: ['referencias', 'referências', 'inspiracoes', 'inspirações'], polish: true },
   { field: 'duration', tokens: ['duracao', 'duração', 'tempo'] },
   { field: 'aspectRatio', tokens: ['formato', 'aspect', 'proporcao', 'proporção'] },
+]
+
+type SaasPromptFields = {
+  productVision: string
+  targetAudience: string
+  coreProblem: string
+  keyWorkflows: string
+  differentiators: string
+  monetization: string
+  techStack: string
+  launchPlan: string
+}
+
+const DEFAULT_SAAS_VALUES: SaasPromptFields = {
+  productVision: 'Descreva rapidamente o produto e o resultado transformador que ele entrega.',
+  targetAudience: 'Defina o perfil das pessoas ou empresas que mais sentem a dor descrita.',
+  coreProblem: 'Qual a dor crítica que precisa ser resolvida imediatamente?',
+  keyWorkflows: 'Liste os fluxos principais que entregam valor no dia a dia.',
+  differentiators: 'Mostre o que torna a solução impossível de ser ignorada.',
+  monetization: 'Detalhe como o negócio captura valor de forma previsível.',
+  techStack: 'Sugira tecnologias, integrações e APIs que aceleram o desenvolvimento.',
+  launchPlan: 'Explique como validar, lançar e escalar a solução nos próximos 90 dias.',
+}
+
+type SaasPromptKey = keyof SaasPromptFields
+
+type SaasKeywordMap = {
+  field: SaasPromptKey
+  tokens: string[]
+  polish?: boolean
+}
+
+const SAAS_KEYWORDS: SaasKeywordMap[] = [
+  { field: 'productVision', tokens: ['visao', 'visão', 'proposta', 'idea', 'ideia', 'conceito'], polish: true },
+  { field: 'targetAudience', tokens: ['publico', 'público', 'audiencia', 'cliente', 'segmento'], polish: true },
+  { field: 'coreProblem', tokens: ['problema', 'dor', 'pain', 'necessidade'], polish: true },
+  {
+    field: 'keyWorkflows',
+    tokens: ['recurso', 'recursos', 'feature', 'features', 'funcionalidade', 'fluxo', 'workflow', 'módulo', 'modulo'],
+    polish: true,
+  },
+  {
+    field: 'differentiators',
+    tokens: ['diferencial', 'diferenciais', 'diferenciador', 'unique', 'vantagem', 'edge'],
+    polish: true,
+  },
+  { field: 'monetization', tokens: ['monetizacao', 'monetization', 'modelo', 'pricing', 'receita'], polish: true },
+  {
+    field: 'techStack',
+    tokens: ['stack', 'tech', 'tecnologia', 'integracao', 'integração', 'api', 'infra'],
+    polish: true,
+  },
+  {
+    field: 'launchPlan',
+    tokens: ['lancamento', 'lançamento', 'go-to-market', 'growth', 'aquisicao', 'aquisição', 'marketing', 'escala'],
+    polish: true,
+  },
 ]
 
 type Idea = {
@@ -69,7 +126,7 @@ const IDEA_LIBRARY: Idea[] = [
     ],
     monetization: 'Assinatura mensal baseada em quantidade de contatos ativos + add-ons de relatórios.',
     promptSeed:
-      'Ideia: agente de IA no WhatsApp atuando como closer humano, analisando contexto e sugerindo respostas personalizadas. Estilo: interface SaaS moderna com dashboards em tempo real. Elementos: cartões de clientes, alertas de follow-up, indicadores de conversão em alta.',
+      'Visão: Copiloto de vendas com IA para WhatsApp que atua como closer digital com contexto humano. Público: Pequenas e médias empresas que dependem de WhatsApp para fechar vendas e sofrem com respostas tardias. Problema: Leads esfriam sem acompanhamento personalizado e não existe visibilidade clara do funil. Fluxos principais: Sugestões de resposta em tempo real, agendamento automático de follow-ups, dashboards de performance e sincronização com CRM. Diferenciais: Aprende com conversas anteriores, adapta o tom da marca e prioriza objeções críticas automaticamente. Monetização: Assinatura mensal escalonada por quantidade de contatos ativos com add-ons de relatórios avançados. Stack: API oficial do WhatsApp, LangChain com modelos de linguagem, banco vetorial para histórico e integrações com HubSpot e RD Station. Lançamento: Beta fechado com 20 clientes, parceria com agências de marketing de performance e campanha de prova social em grupos de WhatsApp Business.',
   },
   {
     id: 'ai-workshop',
@@ -83,7 +140,7 @@ const IDEA_LIBRARY: Idea[] = [
     ],
     monetization: 'Licença B2B por equipe + marketplace de mentores com revenue share.',
     promptSeed:
-      'Ideia: plataforma SaaS exibindo biblioteca de workshops de marketing, quizzes dinâmicos e insights de equipe. Estilo: design colaborativo, elementos de sticky notes digitais e dashboards com cards coloridos. Elementos: avatares dos participantes, barra de progresso do workshop, gráficos de engajamento.',
+      'Visão: Plataforma SaaS que transforma cursos gravados em workshops interativos sob demanda para times de marketing. Público: Equipes de marketing de médias empresas que precisam acelerar lançamentos e alinhar squads. Problema: Falta de treinamento aplicável ao dia a dia e dificuldade em medir progresso coletivo. Fluxos principais: Biblioteca de workshops com roteiros guiados, quizzes adaptativos, squads colaborativos e relatórios de engajamento. Diferenciais: Playbooks prontos por objetivo, exercícios co-criados por IA e recomendações de próximos passos por squad. Monetização: Licença B2B por equipe com marketplace de mentores e revenue share. Stack: Next.js para front-end, NestJS + PostgreSQL, serviços de vídeo interativo e integrações com Slack, Notion e HubSpot. Lançamento: Piloto com 5 scale-ups, pacote de onboarding white-glove e campanha ABM focada em CMOs de SaaS B2B.',
   },
   {
     id: 'ugc-studio',
@@ -97,7 +154,7 @@ const IDEA_LIBRARY: Idea[] = [
     ],
     monetization: 'Plano pró com créditos de roteiros e add-on para biblioteca de criadores parceiros.',
     promptSeed:
-      'Ideia: hub central onde marcas lançam campanhas de UGC e recebem roteiros personalizados por persona. Estilo: estética vibrante com layout inspirado em estúdios criativos. Elementos: storyboards digitais, painel Kanban de criadores, timelines com entregas aprovadas.',
+      'Visão: Estúdio SaaS que automatiza roteiros e assets para criadores UGC entregarem vídeos de prova social em escala. Público: Marcas DTC e e-commerces que investem pesado em anúncios sociais. Problema: Baixa consistência na produção de UGC e falta de dados para otimizar campanhas. Fluxos principais: Briefings inteligentes por persona, geração de roteiros e storyboard, workflow de aprovação e análise de performance. Diferenciais: Sugestões de ganchos virais treinados por categoria, biblioteca de creators verificados e benchmarks de conversão. Monetização: Plano pró com créditos mensais de roteiros e add-on para marketplace de criadores parceiros. Stack: React + Remix, serviços de geração de texto e vídeo com APIs de IA, storage S3, integrações com Shopify, Meta Ads e TikTok Ads. Lançamento: Parceria com 15 criadores chave, programa de referral para agências e webinars mensais com benchmarks do mercado.',
   },
   {
     id: 'ops-analytics',
@@ -111,7 +168,7 @@ const IDEA_LIBRARY: Idea[] = [
     ],
     monetization: 'Assinatura escalonada conforme número de integrações + consultoria de setup premium.',
     promptSeed:
-      'Ideia: sala de controle futurista exibindo dashboards integrados de produto, suporte e finanças com alertas inteligentes. Estilo: visual data-driven sofisticado com luzes azuis e roxas. Elementos: gráficos holográficos, cartões de tarefas acionáveis, painel com alertas preditivos.',
+      'Visão: Command center SaaS que unifica métricas de produto, suporte e finanças para prever gargalos de operações. Público: Startups em fase de scale-up que precisam coordenar squads e evitar incidentes. Problema: Dados espalhados em ferramentas diferentes impedem decisões rápidas e priorização de ações. Fluxos principais: Conectores com ferramentas populares, dashboards unificados, alertas preditivos e modo executivo com narrativas automáticas. Diferenciais: Modelos de detecção de anomalias, linguagem natural para consultas e recomendações acionáveis por squad. Monetização: Assinatura escalonada conforme número de integrações com add-on de consultoria premium. Stack: Data pipeline em Python com Airbyte, armazém em Snowflake, API GraphQL, front-end em Next.js e integrações com Jira, Zendesk e Stripe. Lançamento: Programa alpha com três startups, estudos de caso detalhados e roadshow em comunidades de operações.',
   },
 ]
 
@@ -153,8 +210,8 @@ function ensureSentence(value: string) {
   return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`
 }
 
-function parseInput(raw: string) {
-  const sections: Partial<PromptFields> = {}
+function parseVideoInput(raw: string) {
+  const sections: Partial<VideoPromptFields> = {}
   const leftovers: string[] = []
 
   const fragments = raw
@@ -174,7 +231,7 @@ function parseInput(raw: string) {
         return
       }
 
-      const keywordEntry = KEYWORDS.find((entry) =>
+      const keywordEntry = VIDEO_KEYWORDS.find((entry) =>
         entry.tokens.some((token) => normalized.includes(token))
       )
 
@@ -201,11 +258,11 @@ function parseInput(raw: string) {
   return sections
 }
 
-function buildPrompt(raw: string) {
-  const parsed = parseInput(raw)
+function buildVideoPrompt(raw: string) {
+  const parsed = parseVideoInput(raw)
 
-  const fields: PromptFields = {
-    ...DEFAULT_VALUES,
+  const fields: VideoPromptFields = {
+    ...DEFAULT_VIDEO_VALUES,
     ...parsed,
   }
 
@@ -224,6 +281,75 @@ function buildPrompt(raw: string) {
     'Priorize narrativa fluida, continuidade visual e transições orgânicas. Se algum elemento estiver ambíguo, escolha a opção mais elegante e cinematográfica.'
 
   return `Sora 2, gere um vídeo imersivo seguindo as instruções abaixo. ${promptSections.join(' ')} ${closingInstruction}`
+}
+
+function parseSaasInput(raw: string) {
+  const sections: Partial<SaasPromptFields> = {}
+  const leftovers: string[] = []
+
+  const fragments = raw
+    .split(/\r?\n|\|/)
+    .map((fragment) => fragment.trim())
+    .filter(Boolean)
+
+  fragments.forEach((fragment) => {
+    const separatorMatch = fragment.match(/^([^:–—\-]+)[:–—\-]\s*(.+)$/u)
+
+    if (separatorMatch) {
+      const [, rawKey, rawValue] = separatorMatch
+      const normalized = normalizeKey(rawKey)
+      const value = rawValue.trim()
+
+      if (!value) {
+        return
+      }
+
+      const keywordEntry = SAAS_KEYWORDS.find((entry) =>
+        entry.tokens.some((token) => normalized.includes(token))
+      )
+
+      if (keywordEntry) {
+        sections[keywordEntry.field] = keywordEntry.polish ? polishText(value) : value
+        return
+      }
+    }
+
+    leftovers.push(fragment)
+  })
+
+  if (leftovers.length) {
+    const combined = leftovers.join(' ')
+    if (combined.trim()) {
+      sections.productVision = polishText(combined)
+    }
+  }
+
+  return sections
+}
+
+function buildSaasPrompt(raw: string) {
+  const parsed = parseSaasInput(raw)
+
+  const fields: SaasPromptFields = {
+    ...DEFAULT_SAAS_VALUES,
+    ...parsed,
+  }
+
+  const promptSections = [
+    `Visão do produto: ${ensureSentence(fields.productVision)}`,
+    `Público-alvo: ${ensureSentence(fields.targetAudience)}`,
+    `Problema central: ${ensureSentence(fields.coreProblem)}`,
+    `Fluxos essenciais: ${ensureSentence(fields.keyWorkflows)}`,
+    `Diferenciais competitivos: ${ensureSentence(fields.differentiators)}`,
+    `Monetização: ${ensureSentence(fields.monetization)}`,
+    `Stack e integrações: ${ensureSentence(fields.techStack)}`,
+    `Plano de lançamento: ${ensureSentence(fields.launchPlan)}`,
+  ]
+
+  const closingInstruction =
+    'Entregue a resposta em cinco blocos claros: visão executiva, funcionalidades priorizadas, arquitetura técnica sugerida, backlog das próximas 4 semanas e snippet inicial de código (com stack recomendada). Destacar oportunidades de automação e integrações críticas.'
+
+  return `Atue como product manager e tech lead senior. Construa um blueprint completo para um novo SaaS seguindo as diretrizes abaixo. ${promptSections.join(' ')} ${closingInstruction}`
 }
 
 export default function App() {
@@ -252,7 +378,7 @@ export default function App() {
 
   const handleGenerate = () => {
     if (!canGenerate) return
-    const prompt = buildPrompt(draft)
+    const prompt = buildVideoPrompt(draft)
     setDraft(prompt)
     setHasGenerated(true)
     setCopied(false)
@@ -283,7 +409,7 @@ export default function App() {
 
   const handleGenerateFromIdea = () => {
     if (!canGenerateFromIdea) return
-    const prompt = buildPrompt(ideaDraft)
+    const prompt = buildSaasPrompt(ideaDraft)
     setIdeaPrompt(prompt)
     setIdeaCopied(false)
   }
@@ -300,14 +426,14 @@ export default function App() {
     }
   }
 
-  const handlePushIdeaToEditor = (payload?: string) => {
-    const content = payload ?? (ideaPrompt.trim() ? ideaPrompt : ideaDraft)
-    if (!content.trim()) return
+  const handleGenerateIdeaFromSeed = (seed: string) => {
+    const trimmed = seed.trim()
+    if (!trimmed) return
 
-    setDraft(content)
-    setHasGenerated(!!ideaPrompt.trim())
-    setCopied(false)
-    setActiveTab('prompt')
+    setIdeaDraft(trimmed)
+    const prompt = buildSaasPrompt(trimmed)
+    setIdeaPrompt(prompt)
+    setIdeaCopied(false)
   }
 
   const ideaPromptStats = useMemo(() => {
@@ -327,7 +453,7 @@ export default function App() {
           <p className="badge">Prompt rápido para Sora 2</p>
           <h1>Transforme sua ideia em um prompt pronto</h1>
           <p className="description">
-            Digite sua ideia no quadrado abaixo ou comece com uma das sugestões de apps e SaaS que estão bombando agora.
+            Escolha entre lapidar um prompt cinematográfico para o Sora 2 ou mergulhar na aba de ideias para gerar blueprints reais de SaaS com instruções de código prontas.
           </p>
         </header>
 
@@ -419,8 +545,7 @@ export default function App() {
               <div>
                 <h2 id="idea-title">Ideias quentes para lançar agora</h2>
                 <p>
-                  Use essas tendências reais como ponto de partida ou escreva sua própria visão no laboratório ao lado. Gere o
-                  prompt sem sair daqui ou envie para o editor principal.
+                  Use essas tendências reais como ponto de partida ou escreva sua própria visão no laboratório ao lado. Gere um blueprint completo de SaaS sem misturar com o gerador de vídeo.
                 </p>
               </div>
             </div>
@@ -430,8 +555,7 @@ export default function App() {
                   <div>
                     <h3 id="idea-lab-title">Laboratório de ideias</h3>
                     <p>
-                      Rascunhe conceitos de SaaS, polir o texto e gere um prompt imediato. As ideias fixas continuam logo ao
-                      lado para inspirar.
+                      Rascunhe conceitos de SaaS, polir o texto e gere um prompt orientado a código na hora. As ideias fixas continuam logo ao lado para inspirar.
                     </p>
                   </div>
                   <div className="idea-lab__stats">
@@ -440,7 +564,7 @@ export default function App() {
                         {ideaPromptStats.words} palavras · {ideaPromptStats.characters} caracteres
                       </span>
                     ) : (
-                      <span>Seu prompt aparece aqui após gerar.</span>
+                      <span>Seu blueprint aparece aqui após gerar.</span>
                     )}
                   </div>
                 </header>
@@ -450,7 +574,7 @@ export default function App() {
                 <textarea
                   id="idea-draft"
                   className="idea-lab__input"
-                  placeholder="Descreva sua ideia, ex.: Plataforma que automatiza onboarding de clientes enterprise com métricas em tempo real..."
+                  placeholder="Descreva sua ideia de SaaS. Use rótulos como Visão:, Público:, Problema:, Recursos: para ter um prompt ainda mais completo."
                   value={ideaDraft}
                   onChange={(event) => {
                     setIdeaDraft(event.target.value)
@@ -483,33 +607,22 @@ export default function App() {
                     disabled={!canGenerateFromIdea}
                     onClick={handleGenerateFromIdea}
                   >
-                    <Sparkles size={16} aria-hidden /> Gerar prompt aqui
+                    <Sparkles size={16} aria-hidden /> Gerar prompt de SaaS
                   </button>
                 </div>
                 {ideaPrompt ? (
                   <div className="idea-lab__result" aria-live="polite">
-                    <h4>Prompt gerado</h4>
+                    <h4>Prompt SaaS gerado</h4>
                     <p>{ideaPrompt}</p>
                     <div className="idea-lab__result-actions">
-                      <button
-                        type="button"
-                        className="primary"
-                        onClick={() => handlePushIdeaToEditor()}
-                      >
-                        <Sparkles size={16} aria-hidden /> Usar no editor principal
-                      </button>
-                      <button
-                        type="button"
-                        className="ghost"
-                        onClick={handleCopyIdeaPrompt}
-                      >
+                      <button type="button" className="primary" onClick={handleCopyIdeaPrompt}>
                         {ideaCopied ? (
                           <>
-                            <Check size={16} aria-hidden /> Copiado!
+                            <Check size={16} aria-hidden /> Prompt copiado!
                           </>
                         ) : (
                           <>
-                            <Copy size={16} aria-hidden /> Copiar prompt
+                            <Copy size={16} aria-hidden /> Copiar prompt de SaaS
                           </>
                         )}
                       </button>
@@ -550,12 +663,9 @@ export default function App() {
                       <button
                         type="button"
                         className="idea-card__cta"
-                        onClick={() => {
-                          handlePushIdeaToEditor(idea.promptSeed)
-                          setIdeaPrompt('')
-                        }}
+                        onClick={() => handleGenerateIdeaFromSeed(idea.promptSeed)}
                       >
-                        <Sparkles size={16} aria-hidden /> Ir direto para o gerador
+                        <Sparkles size={16} aria-hidden /> Gerar prompt SaaS agora
                       </button>
                     </div>
                   </article>

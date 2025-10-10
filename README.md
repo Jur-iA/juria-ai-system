@@ -63,8 +63,9 @@ npm run build
 - **Tratamento de Erros**: Mensagens claras quando a API não está configurada
 - **Indicadores Visuais**: Status da configuração da API no header
 - **Sugestões Contextuais**: Botões de ação rápida para consultas comuns
-- **Hub de Ideias de SaaS**: Lista curada de tendências com diferenciais, monetização e preenchimento automático do gerador de prompt
-- **Laboratório de Ideias**: Espaço dedicado para escrever, polir e gerar prompts diretamente da aba de ideias antes de enviar ao editor principal
+- **Gerador Sora 2**: Caixa central para transformar qualquer rascunho em um prompt cinematográfico pronto para o Sora 2
+- **Hub de Ideias de SaaS**: Lista curada de tendências com diferenciais, monetização e seeds rotuladas para gerar blueprints completos de SaaS
+- **Laboratório de Ideias**: Espaço dedicado para escrever, polir e gerar prompts orientados a código diretamente na aba de ideias, independente do gerador de vídeo
 
 ## 🛠️ Estrutura do Projeto
 
