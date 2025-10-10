@@ -32,6 +32,11 @@ npm install
 npm run dev
 ```
 
+### Abrir o projeto no navegador
+
+- Com o comando acima rodando, acesse [http://localhost:5174](http://localhost:5174) para visualizar a interface.
+- Se estiver testando em outro dispositivo da mesma rede, use `http://SEU_IP_LOCAL:5174`.
+
 ### Porta do servidor de desenvolvimento (obrigatória)
 
 - O projeto usa Vite fixo na porta **5174**.
