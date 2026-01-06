@@ -1,0 +1,127 @@
+.texture-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mode-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mode-btn {
+  padding: 10px;
+  background: #2a2a2a;
+  border: 2px solid #444;
+  border-radius: 6px;
+  color: #ccc;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.mode-btn:hover {
+  background: #333;
+  border-color: #667eea;
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: #667eea;
+  color: white;
+  box-shadow: 0 0 15px rgba(102, 126, 234, 0.4);
+}
+
+.channel-checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.smart-materials {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.smart-btn {
+  padding: 10px;
+  background: #2a2a2a;
+  border: 2px solid #444;
+  border-radius: 8px;
+  color: #ccc;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.smart-btn:hover {
+  background: #333;
+  border-color: #667eea;
+  transform: translateY(-2px);
+}
+
+.smart-preview {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px;
+  border: 1px solid #444;
+}
+
+.smart-preview.rust {
+  background: linear-gradient(135deg, #8B4513 0%, #CD853F 50%, #D2691E 100%);
+}
+
+.smart-preview.dirt {
+  background: linear-gradient(135deg, #3E2723 0%, #5D4037 50%, #4E342E 100%);
+}
+
+.smart-preview.scratch {
+  background: linear-gradient(135deg, #424242 0%, #616161 50%, #757575 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.smart-preview.scratch::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 10px;
+  right: 10px;
+  height: 2px;
+  background: white;
+  transform: rotate(-15deg);
+}
+
+.smart-preview.edge {
+  background: linear-gradient(to bottom, #BDBDBD 0%, #757575 50%, #424242 100%);
+}
+
+.btn-action {
+  width: 100%;
+  padding: 12px;
+  background: #2a2a2a;
+  border: 2px solid #444;
+  border-radius: 8px;
+  color: #ccc;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-action:hover {
+  background: #333;
+  border-color: #667eea;
+  color: #667eea;
+  transform: translateY(-2px);
+}
